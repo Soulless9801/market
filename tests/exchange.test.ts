@@ -285,4 +285,38 @@ describe("exchange", () => {
 			"Order quantity must be an integer share count",
 		);
 	});
+
+	it("prevents zero-price execution when normalizePrice rounds sub-cent price to zero", () => {
+		const exchange = new Exchange();
+
+		// LIMIT SELL at 0.001 passes validateOrder (0.001 > 0) but normalizes
+		// to Math.round(0.001 * 100) / 100 = Math.round(0.1) / 100 = 0
+		const sellReport = exchange.submitOrder({
+			id: "sell-subcent",
+			participantId: "maker-subcent",
+			side: "SELL",
+			type: "LIMIT",
+			quantity: 10,
+			price: 0.001,
+		});
+
+		// If the order was accepted (resting or filled), any resulting trade
+		// must have price > 0 per the positive-price contract.
+		// With the bug, the SELL rests at price 0, a BUY MARKET crosses it,
+		// and buildTrade uses maker.price === 0.
+		let report = sellReport;
+		if (sellReport.status === "RESTING") {
+			report = exchange.submitOrder({
+				id: "buy-cross-zero",
+				participantId: "taker-cross",
+				side: "BUY",
+				type: "MARKET",
+				quantity: 10,
+			});
+		}
+
+		for (const trade of report.trades) {
+			expect(trade.price).toBeGreaterThan(0);
+		}
+	});
 });

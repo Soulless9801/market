@@ -32,6 +32,17 @@ export class MatchingEngine {
 
 		if (order.type === "LIMIT") {
 			order.price = this.normalizePrice(order.price ?? 0);
+			if (order.price <= 0) {
+				return {
+					orderId: order.id,
+					status: "REJECTED",
+					filledQuantity: 0,
+					remainingQuantity: 0,
+					wasAddedToBook: false,
+					trades: [],
+					rejectionReason: "Limit price must be positive and finite",
+				};
+			}
 		}
 
 		while (remainingQuantity > 0) {

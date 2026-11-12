@@ -808,7 +808,7 @@ export class ImbalanceTraderAgent
 			options.executionStyle ?? "AGGRESSIVE";
 
 		this.maxPriceOffset =
-			options.maxPriceOffset ?? 1;
+			Math.max(0, options.maxPriceOffset ?? 1);
 
 		this.random =
 			new SeededRandom(options.seed);

@@ -865,4 +865,28 @@ describe("simulation", () => {
 			simulator.getLimitedTradeHistory(),
 		).toHaveLength(0);
 	});
+
+	it("uses referencePrice as midPrice fallback in both observable context and portfolio when order book is empty", () => {
+		const simulator = new Simulator({
+			agents: [
+				new MarketMakerAgent("mm-1", {
+					referencePrice: 150,
+					spread: 2,
+					quantity: 10,
+				}),
+			],
+			referencePrice: 150,
+		});
+
+		simulator.reset();
+
+		const observableMidPrice =
+			simulator.getObservableContext().midPrice;
+		const portfolioMidPrice =
+			simulator.getParticpantPortfolios()[0].midPrice;
+
+		expect(observableMidPrice).toBe(150);
+		expect(portfolioMidPrice).toBe(150);
+		expect(observableMidPrice).toBe(portfolioMidPrice);
+	});
 });

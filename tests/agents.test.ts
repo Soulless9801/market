@@ -405,6 +405,56 @@ describe("ImbalanceTraderAgent", () => {
 
 		expect(first[0].side).toBe(second[0].side);
 	});
+
+	it("clamps negative maxPriceOffset to 0 so passive BUY price stays at bestBid", () => {
+		const agent = new ImbalanceTraderAgent(
+			"imbalance-neg-offset",
+			{
+				referencePrice: 100,
+				spread: 2,
+				quantity: 8,
+				seed: 1,
+				maxPriceOffset: -5,
+				executionStyle: "PASSIVE",
+			},
+		);
+
+		const [order] = agent.step(
+			makeContext({
+				orderImbalance: {
+					bidVolume: 80,
+					askVolume: 20,
+					imbalance: 0.8,
+					bidPercent: 80,
+					askPercent: 20,
+				},
+				orderBook: {
+					bids: [
+						{
+							price: 99,
+							quantity: 10,
+							orderCount: 1,
+						},
+					],
+					asks: [
+						{
+							price: 101,
+							quantity: 10,
+							orderCount: 1,
+						},
+					],
+				},
+			}),
+		);
+
+		expect(order.side).toBe("BUY");
+		// When maxPriceOffset is clamped to 0, offset = 0, so price = bestBid = 99.
+		// If unclamped, offset = random.next() * -5 is negative, and
+		// (bestBid - offset) = bestBid + |offset| > bestBid inverting intent.
+		if (order.type === "LIMIT") {
+			expect(order.price).toBeLessThanOrEqual(99);
+		}
+	});
 });
 
 describe("strategy agent order generation", () => {

@@ -303,7 +303,7 @@ export class Simulator {
 	getParticpantPortfolios(): PortfolioSnapshot[] {
 		const snapshot = this.exchange.getOrderBookSnapshot();
 		return this.agents.map((agent) => {
-			const portfolioSnapshot = this.portfolioManager.getPortfolioSnapshot(agent.id, snapshot);
+			const portfolioSnapshot = this.portfolioManager.getPortfolioSnapshot(agent.id, snapshot, this.referencePrice);
 			if (!portfolioSnapshot) {
 				throw new Error(`Portfolio snapshot for agent ${agent.id} not found`);
 			}
@@ -376,7 +376,7 @@ export class Simulator {
 	}
 
 	getAgentContext(agentId: string, observableContext: ObservableSimulatorContext): AgentSimulatorContext {
-		const portfolioSnapshot = this.portfolioManager.getPortfolioSnapshot(agentId, observableContext.orderBook);
+		const portfolioSnapshot = this.portfolioManager.getPortfolioSnapshot(agentId, observableContext.orderBook, this.referencePrice);
 		if (!portfolioSnapshot) {
 			throw new Error(`Portfolio snapshot for agent ${agentId} not found`);
 		}

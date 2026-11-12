@@ -70,13 +70,13 @@ export class PortfolioManager {
         sellerPortfolio.inventory -= trade.quantity;
     }
 
-    getPortfolioSnapshot(participantId: string, orderBookSnapshot: OrderBookSnapshot): PortfolioSnapshot | undefined {
+    getPortfolioSnapshot(participantId: string, orderBookSnapshot: OrderBookSnapshot, fallback?: number): PortfolioSnapshot | undefined {
         const portfolio = this.portfolios.get(participantId);
         if (!portfolio) {
             return undefined;
         }
         
-        const midPrice = calculateMidPrice(orderBookSnapshot);
+        const midPrice = calculateMidPrice(orderBookSnapshot, fallback);
         const marketValue = portfolio.inventory * midPrice;
         const equity = portfolio.cash + marketValue;
         const pnl = equity - portfolio.initialCash;
