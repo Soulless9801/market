@@ -1,4 +1,4 @@
-import type { NewOrderRequest, OrderBookSnapshot } from "@/engine";
+import { PRICE_TICK, type NewOrderRequest, type OrderBookSnapshot } from "@/engine";
 import type {
     AgentSimulatorContext, FeatureBuilder, PredictiveModel, ObservationRequirements,
 } from "@/simulation";
@@ -297,14 +297,14 @@ export class MarketMakerAgent implements TraderAgent {
 	constructor(id: string, options: MarketMakerAgentOptions) {
 		this.id = id;
 		this.referencePrice = options.referencePrice;
-		this.spread = Math.max(1, options.spread);
+		this.spread = Math.max(PRICE_TICK, options.spread);
 		this.quantity = Math.max(1, options.quantity);
 	}
 
 	step(context: AgentSimulatorContext): NewOrderRequest[] {
 		const midPrice = context.midPrice ?? this.referencePrice;
 		const halfSpread = this.spread / 2;
-		const bidPrice = Math.max(1, midPrice - halfSpread);
+		const bidPrice = Math.max(PRICE_TICK, midPrice - halfSpread);
 		const askPrice = midPrice + halfSpread;
 
 		return [
@@ -348,7 +348,7 @@ export class RetailTraderAgent implements TraderAgent {
 	constructor(id: string, options: RetailTraderAgentOptions) {
 		this.id = id;
 		this.referencePrice = options.referencePrice;
-		this.spread = Math.max(1, options.spread);
+		this.spread = Math.max(PRICE_TICK, options.spread);
 		this.quantity = Math.max(1, options.quantity);
 		this.maxPriceOffset = Math.max(0, options.maxPriceOffset ?? 1);
 		this.bias = options.bias ?? "RANDOM";
@@ -396,28 +396,28 @@ export class RetailTraderAgent implements TraderAgent {
 		if (side === "BUY") {
 			if (executionStyle === "PASSIVE") {
 				if (bestBid !== undefined) { // passive buy below best bid
-					return Math.max(1, bestBid - priceOffset);
+					return Math.max(PRICE_TICK, bestBid - priceOffset);
 				}
-				return Math.max(1, midPrice - halfSpread - priceOffset);
+				return Math.max(PRICE_TICK, midPrice - halfSpread - priceOffset);
 			}
 
 			if (bestAsk !== undefined) { // aggressive buy at best ask
 				return bestAsk;
 			}
-			return Math.max(1, midPrice + halfSpread + priceOffset);
+			return Math.max(PRICE_TICK, midPrice + halfSpread + priceOffset);
 		}
 
 		if (executionStyle === "PASSIVE") {
 			if (bestAsk !== undefined) { // passive ask above best ask
-				return Math.max(1, bestAsk + priceOffset);
+				return Math.max(PRICE_TICK, bestAsk + priceOffset);
 			}
-			return Math.max(1, midPrice + halfSpread + priceOffset);
+			return Math.max(PRICE_TICK, midPrice + halfSpread + priceOffset);
 		}
 
 		if (bestBid !== undefined) { // aggressive sell at best bid
 			return bestBid;
 		}
-		return Math.max(1, midPrice - halfSpread - priceOffset);
+		return Math.max(PRICE_TICK, midPrice - halfSpread - priceOffset);
 	}
 }
 
@@ -452,7 +452,7 @@ export class MomentumTraderAgent implements TraderAgent {
 	) {
 		this.id = id;
 		// this.referencePrice = options.referencePrice;
-		this.spread = Math.max(1, options.spread);
+		this.spread = Math.max(PRICE_TICK, options.spread);
 		this.quantity = Math.max(1, options.quantity);
 		this.lookback = Math.max(1, options.lookback ?? 5);
 		this.momentumThreshold =
@@ -542,7 +542,7 @@ export class MomentumTraderAgent implements TraderAgent {
 		if (this.executionStyle === "PASSIVE") {
 			if (side === "BUY") {
 				return Math.max(
-					1,
+					PRICE_TICK,
 					(bestBid ??
 						context.midPrice -
 							this.spread / 2) -
@@ -551,7 +551,7 @@ export class MomentumTraderAgent implements TraderAgent {
 			}
 
 			return Math.max(
-				1,
+				PRICE_TICK,
 				(bestAsk ??
 					context.midPrice +
 						this.spread / 2) +
@@ -569,7 +569,7 @@ export class MomentumTraderAgent implements TraderAgent {
 		}
 
 		return Math.max(
-			1,
+			PRICE_TICK,
 			bestBid ??
 				context.midPrice -
 					this.spread / 2 -
@@ -612,7 +612,7 @@ export class MeanReversionTraderAgent
 	) {
 		this.id = id;
 		// this.referencePrice = options.referencePrice;
-		this.spread = Math.max(1, options.spread);
+		this.spread = Math.max(PRICE_TICK, options.spread);
 		this.quantity = Math.max(1, options.quantity);
 		this.lookback = Math.max(1, options.lookback ?? 5);
 		this.deviationThreshold =
@@ -720,7 +720,7 @@ export class MeanReversionTraderAgent
 		) {
 			if (side === "BUY") {
 				return Math.max(
-					1,
+					PRICE_TICK,
 					(bestBid ??
 						context.midPrice -
 							this.spread / 2) -
@@ -729,7 +729,7 @@ export class MeanReversionTraderAgent
 			}
 
 			return Math.max(
-				1,
+				PRICE_TICK,
 				(bestAsk ??
 					context.midPrice +
 						this.spread / 2) +
@@ -747,7 +747,7 @@ export class MeanReversionTraderAgent
 		}
 
 		return Math.max(
-			1,
+			PRICE_TICK,
 			bestBid ??
 				context.midPrice -
 					this.spread / 2 -
@@ -793,7 +793,7 @@ export class ImbalanceTraderAgent
 		// 	options.referencePrice;
 
 		this.spread =
-			Math.max(1, options.spread);
+			Math.max(PRICE_TICK, options.spread);
 
 		this.quantity =
 			Math.max(1, options.quantity);
@@ -881,7 +881,7 @@ export class ImbalanceTraderAgent
 		) {
 			if (side === "BUY") {
 				return Math.max(
-					1,
+					PRICE_TICK,
 					(bestBid ??
 						context.midPrice -
 							this.spread / 2) -
@@ -890,7 +890,7 @@ export class ImbalanceTraderAgent
 			}
 
 			return Math.max(
-				1,
+				PRICE_TICK,
 				(bestAsk ??
 					context.midPrice +
 						this.spread / 2) +
@@ -908,7 +908,7 @@ export class ImbalanceTraderAgent
 		}
 
 		return Math.max(
-			1,
+			PRICE_TICK,
 			bestBid ??
 				context.midPrice -
 					this.spread / 2 -
@@ -948,7 +948,7 @@ export class MLTraderAgent implements TraderAgent {
 
 	constructor(id: string, options: MLTraderAgentOptions) {
 		this.id = id;
-		this.spread = Math.max(1, options.spread);
+		this.spread = Math.max(PRICE_TICK, options.spread);
 		this.quantity = Math.max(1, options.quantity);
 		this.executionStyle = options.executionStyle ?? "AGGRESSIVE";
 		this.maxPriceOffset = Math.max(0, options.maxPriceOffset ?? 1);
@@ -999,7 +999,7 @@ export class MLTraderAgent implements TraderAgent {
 		if (this.executionStyle === "PASSIVE") {
 			if (side === "BUY") {
 				return Math.max(
-					1,
+					PRICE_TICK,
 					(bestBid ??
 						context.midPrice -
 							this.spread / 2) -
@@ -1007,7 +1007,7 @@ export class MLTraderAgent implements TraderAgent {
 				);
 			}
 			return Math.max(
-				1,
+				PRICE_TICK,
 				(bestAsk ??
 					context.midPrice + this.spread / 2) +
 					offset,
@@ -1022,7 +1022,7 @@ export class MLTraderAgent implements TraderAgent {
 		}
 
 		return Math.max(
-			1,
+			PRICE_TICK,
 			bestBid ?? context.midPrice - this.spread / 2 - offset,
 		);
 	}

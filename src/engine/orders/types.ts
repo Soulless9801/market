@@ -1,5 +1,11 @@
 export type Side = "BUY" | "SELL";
 
+// The exchange rounds limit prices to whole cents, so one cent is the smallest
+// price it can rest and the smallest gap between two prices. Any positive price
+// is valid; code that keeps a computed price or spread from reaching zero floors
+// it here, never at a larger value that would move a valid price.
+export const PRICE_TICK = 0.01;
+
 export type OrderType = "LIMIT" | "MARKET";
 
 export type OrderStatus = "FILLED" | "PARTIALLY_FILLED" | "RESTING" | "UNFILLED" | "REJECTED";
